@@ -1,4 +1,3 @@
-
 const dns = require("node:dns");
 
 // MongoDB SRV lookup
@@ -52,9 +51,33 @@ const globalErrorHandler = require("./middleware/errorMiddleware");
 
 const app = express();
 
+// ============================================
+// VERCEL / SERVERLESS SUPPORT
+// ============================================
+
+// Vercel sets VERCEL=1 automatically. In serverless mode there is no
+// long-running process, so we do not call listen(), Socket.io or the
+// reminder scheduler. The MongoDB connection is opened lazily on the first
+// request and reused while the function instance stays warm.
+const isVercel = Boolean(process.env.VERCEL);
+
+let dbPromise = null;
+
+const ensureDB = () => {
+    if (!dbPromise) {
+        dbPromise = connectDB().catch((error) => {
+            // Allow a retry on the next request if the connection failed.
+            dbPromise = null;
+            throw error;
+        });
+    }
+
+    return dbPromise;
+};
+
 // Trust proxy only if your hosting provider uses a reverse proxy.
-// Set TRUST_PROXY=true in production if required by your host.
-if (process.env.TRUST_PROXY === "true") {
+// Vercel always sits behind a proxy; elsewhere set TRUST_PROXY=true if needed.
+if (process.env.TRUST_PROXY === "true" || isVercel) {
     app.set("trust proxy", 1);
 }
 
@@ -78,7 +101,7 @@ const allowedOrigins = [...new Set([
     ...String(process.env.FRONTEND_URL || "")
         .split(",")
 ])]
-    .map(origin => origin.trim())
+    .map(origin => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
 
 const corsOptions = {
@@ -373,6 +396,23 @@ app.get("/api/v1/health", (req, res) => {
 });
 
 // ============================================
+// DATABASE CONNECTION (serverless only)
+// ============================================
+
+// On Vercel the database is connected on demand before any API route runs.
+// Locally, startServer() connects once at startup instead.
+if (isVercel) {
+    app.use(async (req, res, next) => {
+        try {
+            await ensureDB();
+            next();
+        } catch (error) {
+            next(error);
+        }
+    });
+}
+
+// ============================================
 // API ROUTES
 // ============================================
 
@@ -414,14 +454,14 @@ app.use((req, res, next) => {
 app.use(globalErrorHandler);
 
 // ============================================
-// START SERVER
+// START SERVER (local / traditional hosting only)
 // ============================================
 
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
     try {
-        await connectDB();
+        await ensureDB();
 
         const httpServer = http.createServer(app);
 
@@ -448,4 +488,9 @@ const startServer = async () => {
     }
 };
 
-startServer();
+// Vercel imports this file and calls the exported app directly.
+if (!isVercel) {
+    startServer();
+}
+
+module.exports = app;
