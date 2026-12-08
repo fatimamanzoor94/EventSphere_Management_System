@@ -3,14 +3,24 @@ const fs = require("fs");
 const crypto = require("crypto");
 const multer = require("multer");
 
-const UPLOAD_ROOT = path.join(__dirname, "..", "uploads");
+// Vercel's filesystem is read-only except /tmp, so uploads go there in
+// production on Vercel. Everywhere else the local uploads folder is used.
+// Note: /tmp is temporary on Vercel; use Cloudinary/S3 for permanent files.
+const UPLOAD_ROOT = process.env.VERCEL
+    ? path.join("/tmp", "uploads")
+    : path.join(__dirname, "..", "uploads");
 const IMAGE_DIR = path.join(UPLOAD_ROOT, "images");
 const DOCUMENT_DIR = path.join(UPLOAD_ROOT, "documents");
 const AVATAR_DIR = path.join(UPLOAD_ROOT, "avatars");
 
+// A failure to create folders must never crash the server on startup.
 [UPLOAD_ROOT, IMAGE_DIR, DOCUMENT_DIR, AVATAR_DIR].forEach((dir) => {
-    if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
+    try {
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
+        }
+    } catch (error) {
+        console.warn(`Could not create upload directory ${dir}: ${error.message}`);
     }
 });
 
@@ -31,7 +41,15 @@ const DOCUMENT_MIME_TYPES = new Set([
 
 const makeStorage = (directory) =>
     multer.diskStorage({
-        destination: (req, file, callback) => callback(null, directory),
+        destination: (req, file, callback) => {
+            // Re-create the folder if the serverless instance lost it.
+            try {
+                fs.mkdirSync(directory, { recursive: true });
+            } catch (error) {
+                return callback(error);
+            }
+            callback(null, directory);
+        },
         filename: (req, file, callback) => {
             const safeName = path
                 .basename(file.originalname)
