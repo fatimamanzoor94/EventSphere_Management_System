@@ -1,4 +1,3 @@
-
 const dns = require("node:dns");
 
 // MongoDB SRV lookup can be forced for environments with broken local DNS.
@@ -400,6 +399,22 @@ app.get("/api/v1/health", (req, res) => {
 // API ROUTES
 // ============================================
 
+// On Vercel there is no long-running startup, so connect on demand.
+let dbPromise;
+if (process.env.VERCEL) {
+    app.use("/api/v1", async (req, res, next) => {
+        try {
+            ensureJwtSecret();
+            dbPromise = dbPromise || connectDB();
+            await dbPromise;
+            next();
+        } catch (error) {
+            dbPromise = undefined;
+            next(error);
+        }
+    });
+}
+
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/expos", expoRoutes);
 app.use("/api/v1/exhibitors", exhibitorRoutes);
@@ -478,4 +493,8 @@ const startServer = async () => {
     }
 };
 
-startServer();
+if (process.env.VERCEL) {
+    module.exports = app;
+} else {
+    startServer();
+}

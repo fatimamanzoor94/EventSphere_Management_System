@@ -3,7 +3,10 @@ const fs = require("fs");
 const crypto = require("crypto");
 const multer = require("multer");
 
-const UPLOAD_ROOT = path.join(__dirname, "..", "uploads");
+// Vercel's filesystem is read-only except the temp directory.
+const UPLOAD_ROOT = process.env.VERCEL
+    ? path.join(require("os").tmpdir(), "uploads")
+    : path.join(__dirname, "..", "uploads");
 const IMAGE_DIR = path.join(UPLOAD_ROOT, "images");
 const DOCUMENT_DIR = path.join(UPLOAD_ROOT, "documents");
 const AVATAR_DIR = path.join(UPLOAD_ROOT, "avatars");
