@@ -1,0 +1,491 @@
+{
+  "info": {
+    "_postman_id": "a7f3c1e2-5b64-4d8a-9c10-eventsphere001",
+    "name": "EventSphere Management System API",
+    "description": "Ready-to-import collection for the EventSphere REST API. Set the `baseUrl` and `token` collection variables before running. Requests are grouped in the recommended order: health, public discovery, auth, organizer setup, exhibitor workflow, attendee workflow, real-time features, analytics and admin.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "expoId", "value": "", "type": "string" },
+    { "key": "hallId", "value": "", "type": "string" },
+    { "key": "boothId", "value": "", "type": "string" },
+    { "key": "sessionId", "value": "", "type": "string" },
+    { "key": "conversationId", "value": "", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "01 Health & Public",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Public health check. Expect success: true."
+          }
+        },
+        {
+          "name": "Platform statistics (live MongoDB)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/public/stats"
+          }
+        },
+        {
+          "name": "Featured expos",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/public/expos/featured" }
+        },
+        {
+          "name": "Upcoming expos",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/public/expos/upcoming?limit=20" }
+        },
+        {
+          "name": "Search expos",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/expos/search?q=technology" }
+        },
+        {
+          "name": "Expo detail (public)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/public/expos/{{expoId}}" }
+        },
+        {
+          "name": "Public expo map (published floor plan + booths)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/public/expos/{{expoId}}/map" }
+        },
+        {
+          "name": "Exhibitor directory",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/public/exhibitors?limit=20" }
+        }
+      ]
+    },
+    {
+      "name": "02 Authentication",
+      "item": [
+        {
+          "name": "Register (Exhibitor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Exhibitor\",\n  \"email\": \"jane@example.test\",\n  \"password\": \"TestPass@123\",\n  \"role\": \"Exhibitor\",\n  \"consent\": { \"privacy\": true, \"terms\": true }\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (copy token into collection variable)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"organizer.01978296@example.test\",\n  \"password\": \"TestPass@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('token', json.token);",
+                  "  console.log('Token saved to collection variable');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My session (/auth/me)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"03001234567\"\n}" },
+            "url": "{{baseUrl}}/auth/profile"
+          }
+        },
+        {
+          "name": "Update consent",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"privacy\": true,\n  \"terms\": true,\n  \"marketing\": false\n}" },
+            "url": "{{baseUrl}}/auth/consent"
+          }
+        },
+        {
+          "name": "Consent records",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/auth/consent-records" }
+        },
+        {
+          "name": "Forgot password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"jane@example.test\"\n}" },
+            "url": "{{baseUrl}}/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Logout (invalidates token)",
+          "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "03 Organizer — Expo setup",
+      "item": [
+        {
+          "name": "Create expo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Demo Expo\",\n  \"category\": \"Technology\",\n  \"description\": \"Created from the Postman collection\",\n  \"startDate\": \"2027-05-01\",\n  \"endDate\": \"2027-05-03\",\n  \"location\": \"Karachi\",\n  \"venue\": \"Expo Centre Karachi\"\n}"
+            },
+            "url": "{{baseUrl}}/expos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  const expo = json.expo || json.data || json;",
+                  "  if (expo._id) pm.collectionVariables.set('expoId', expo._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My expos",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/expos/my-expos" }
+        },
+        {
+          "name": "Publish expo",
+          "request": { "method": "PATCH", "header": [], "url": "{{baseUrl}}/expos/{{expoId}}/publish" }
+        },
+        {
+          "name": "Create hall",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"expo\": \"{{expoId}}\",\n  \"hallName\": \"Main Hall\",\n  \"hallCode\": \"MAIN\",\n  \"maxBoothCapacity\": 20\n}" },
+            "url": "{{baseUrl}}/halls"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  const hall = json.hall || json.data || json;",
+                  "  if (hall._id) pm.collectionVariables.set('hallId', hall._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create booth",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"expo\": \"{{expoId}}\",\n  \"hall\": \"{{hallId}}\",\n  \"boothNumber\": \"A-01\",\n  \"size\": \"3x3\",\n  \"price\": 1500,\n  \"location\": \"Front left\"\n}" },
+            "url": "{{baseUrl}}/booths"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  const booth = json.booth || json.data || json;",
+                  "  if (booth._id) pm.collectionVariables.set('boothId', booth._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create floor plan",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Main Floor Plan\",\n  \"description\": \"Interactive demo plan\",\n  \"dimensions\": { \"width\": 800, \"height\": 500 },\n  \"entrance\": { \"x\": 400, \"y\": 480 },\n  \"zones\": []\n}" },
+            "url": "{{baseUrl}}/floor-plans/expo/{{expoId}}"
+          }
+        },
+        {
+          "name": "Publish floor plan",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/floor-plans/{{floorPlanId}}/publish",
+            "description": "Set the floorPlanId variable from the create response first."
+          }
+        },
+        {
+          "name": "Create speaker",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"expo\": \"{{expoId}}\",\n  \"name\": \"Demo Speaker\",\n  \"designation\": \"Industry Expert\",\n  \"topic\": \"Future of exhibitions\"\n}" },
+            "url": "{{baseUrl}}/speakers"
+          }
+        },
+        {
+          "name": "Create session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"expo\": \"{{expoId}}\",\n  \"title\": \"Demo Session\",\n  \"description\": \"Postman-created session\",\n  \"startTime\": \"2027-05-01T10:00:00Z\",\n  \"endTime\": \"2027-05-01T11:00:00Z\",\n  \"location\": \"Room 1\",\n  \"capacity\": 50\n}" },
+            "url": "{{baseUrl}}/sessions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  const s = json.session || json.data || json;",
+                  "  if (s._id) pm.collectionVariables.set('sessionId', s._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expo applications (review queue)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/exhibitors/expo/{{expoId}}/applications" }
+        },
+        {
+          "name": "Expo booth reservations",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/booth-reservations/expo/{{expoId}}" }
+        }
+      ]
+    },
+    {
+      "name": "04 Exhibitor workflow",
+      "item": [
+        {
+          "name": "Create/Update company profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"companyName\": \"Postman Exhibitor\",\n  \"industry\": \"Technology\",\n  \"description\": \"Demo company\",\n  \"productsServices\": [\"Analytics tools\"],\n  \"website\": \"https://example.test\"\n}" },
+            "url": "{{baseUrl}}/exhibitors/profile"
+          }
+        },
+        {
+          "name": "Get company profile",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/exhibitors/profile" }
+        },
+        {
+          "name": "Apply to expo",
+          "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/exhibitors/apply/{{expoId}}" }
+        },
+        {
+          "name": "My applications",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/exhibitors/my-applications" }
+        },
+        {
+          "name": "Reserve booth",
+          "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/booth-reservations/booth/{{boothId}}" }
+        },
+        {
+          "name": "My booth reservations",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/booth-reservations/my" }
+        }
+      ]
+    },
+    {
+      "name": "05 Attendee workflow",
+      "item": [
+        {
+          "name": "Register for expo",
+          "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/expo-registrations/{{expoId}}/register" }
+        },
+        {
+          "name": "My expo registrations",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/expo-registrations/my-registrations" }
+        },
+        {
+          "name": "Register for session",
+          "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/session-registrations/{{sessionId}}/register" }
+        },
+        {
+          "name": "My session registrations",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/session-registrations/my-registrations" }
+        },
+        {
+          "name": "Bookmark session",
+          "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/session-bookmarks/{{sessionId}}" }
+        },
+        {
+          "name": "My bookmarks",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/session-bookmarks/my-bookmarks" }
+        },
+        {
+          "name": "Submit feedback",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"expo\": \"{{expoId}}\",\n  \"rating\": 5,\n  \"comment\": \"Great demo event\"\n}" },
+            "url": "{{baseUrl}}/feedback"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Notifications & Messaging",
+      "item": [
+        {
+          "name": "My notifications",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/notifications?page=1&limit=15" }
+        },
+        {
+          "name": "Unread notification count",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/notifications/unread-count" }
+        },
+        {
+          "name": "Mark all notifications read",
+          "request": { "method": "PATCH", "header": [], "url": "{{baseUrl}}/notifications/read-all" }
+        },
+        {
+          "name": "Safe participant directory",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/messaging/participants?limit=100" }
+        },
+        {
+          "name": "My conversations",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/messaging/conversations" }
+        },
+        {
+          "name": "Start conversation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"participantId\": \"<user-id-from-directory>\"\n}" },
+            "url": "{{baseUrl}}/messaging/conversations"
+          }
+        },
+        {
+          "name": "Send message (Socket.IO event)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"content\": \"Hello from Postman\"\n}" },
+            "url": "{{baseUrl}}/messaging/conversations/{{conversationId}}/messages"
+          }
+        },
+        {
+          "name": "Open support ticket",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"subject\": \"Question about booths\",\n  \"message\": \"How do I reserve a booth?\",\n  \"priority\": \"normal\"\n}" },
+            "url": "{{baseUrl}}/support"
+          }
+        },
+        {
+          "name": "My support tickets",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/support/mine" }
+        }
+      ]
+    },
+    {
+      "name": "07 Analytics & Admin",
+      "item": [
+        {
+          "name": "My role-aware analytics",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/analytics/my" }
+        },
+        {
+          "name": "Admin dashboard",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/dashboard" }
+        },
+        {
+          "name": "Admin users (paginated)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/users?page=1&limit=15" }
+        },
+        {
+          "name": "Admin expos",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/expos?limit=50" }
+        },
+        {
+          "name": "Admin activity log",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/activity-logs?page=1&limit=30" }
+        },
+        {
+          "name": "Admin report",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/report" }
+        },
+        {
+          "name": "Admin analytics",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/analytics/admin" }
+        },
+        {
+          "name": "Feedback queue",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/feedback?limit=50" }
+        },
+        {
+          "name": "All support tickets",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/support" }
+        }
+      ]
+    },
+    {
+      "name": "08 Uploads",
+      "item": [
+        {
+          "name": "Upload image",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": [] }] },
+            "url": "{{baseUrl}}/uploads/image"
+          }
+        },
+        {
+          "name": "Upload document",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": [] }] },
+            "url": "{{baseUrl}}/uploads/document"
+          }
+        }
+      ]
+    }
+  ]
+}

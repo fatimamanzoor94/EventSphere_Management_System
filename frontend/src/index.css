@@ -1,0 +1,874 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   DESIGN TOKENS — single source of truth (CSS + tailwind.config.js)
+   Midnight / royal purple / soft violet / event pink, on light
+   lavender and ice surfaces.
+   ============================================================ */
+:root {
+    /* Core palette */
+    --midnight: #15132d;
+    --royal: #30245c;
+    --violet: #8064a8;
+    --pink: #d946a6;
+    --lavender: #f5eaf4;
+    --ice: #eef2ff;
+    --white: #ffffff;
+    --deep-blue: #243b75;
+    --heading: #15132d;
+    --text: #3b3857;
+    --muted: #6b6889;
+    --border: #e4ddf0;
+    --primary-action: #5b3fc4;
+    --success: #16a34a;
+    --warning: #f59e0b;
+    --danger: #dc2626;
+    --success-soft: #e7f6ed;
+    --warning-soft: #fff3e2;
+    --danger-soft: #fdeaea;
+
+    /* Gradients */
+    --grad-brand: linear-gradient(90deg, #15132d 0%, #30245c 45%, #8064a8 75%, #d946a6 100%);
+    --grad-primary: linear-gradient(135deg, #4c35b8 0%, #8064a8 55%, #d946a6 100%);
+    --grad-text: linear-gradient(90deg, #5b3fc4 0%, #d946a6 100%);
+    --grad-text-light: linear-gradient(90deg, #eadbff 0%, #f3a7d2 100%);
+    --grad-soft: linear-gradient(180deg, #eef2ff 0%, #f5eaf4 100%);
+    --grad-hero-wash: linear-gradient(100deg, rgba(238, 242, 255, 0.98) 0%, rgba(245, 234, 244, 0.92) 45%, rgba(128, 100, 168, 0.15) 100%);
+    --glow-violet: radial-gradient(circle at 82% 12%, rgba(128, 100, 168, 0.28), transparent 45%);
+    --glow-pink: radial-gradient(circle at 12% 88%, rgba(217, 70, 166, 0.2), transparent 42%);
+
+    /* Shapes & effects */
+    --card-radius: 16px;
+    --panel-radius: 20px;
+    --nav-radius: 30px;
+    --card-shadow: 0 10px 30px rgba(48, 36, 92, 0.1);
+    --card-shadow-hover: 0 16px 40px rgba(128, 100, 168, 0.25);
+    --z-overlay: 1000;
+
+    /* Backwards-compatible aliases: old variable names, new palette values. */
+    --bg: var(--white);
+    --surface: var(--white);
+    --surface-alt: var(--ice);
+    --bg-soft: var(--ice);
+    --bg-app: var(--ice);
+    --app-bg: var(--ice);
+    --bg-lavender: var(--lavender);
+    --lavender-100: var(--lavender);
+    --line: var(--border);
+    --primary: var(--primary-action);
+    --primary-600: #4c35b8;
+    --primary-300: #a98ac4;
+    --primary-100: var(--lavender);
+    --primary-dark: #4c35b8;
+    --secondary: var(--deep-blue);
+    --accent: var(--pink);
+    --indigo: var(--violet);
+    --indigo-600: var(--violet);
+    --violet-500: var(--violet);
+    --violet-600: #6b5190;
+    --purple-400: var(--pink);
+    --blue: #5b7fd6;
+    --blue-500: #5b7fd6;
+    --blue-600: var(--deep-blue);
+    --blue-soft: var(--ice);
+    --footer: var(--midnight);
+    --dark: var(--midnight);
+    --dark-700: var(--royal);
+    --navy-950: var(--midnight);
+    --navy-900: var(--royal);
+    --navy-800: #40315b;
+    --navy-700: #554075;
+    --steel-700: var(--royal);
+    --steel-600: var(--primary-action);
+    --steel-500: var(--violet);
+    --steel-400: #a98ac4;
+    --steel-300: #b7a3db;
+    --steel-200: var(--border);
+    --steel-100: var(--lavender);
+    --star: #fbbf24;
+    --success-color: var(--success);
+    --warning-color: var(--warning);
+    --danger-color: var(--danger);
+    --info-cyan: #5b7fd6;
+    --accent-red: var(--danger);
+    --text-2: var(--muted);
+
+    /* Legacy gradient aliases used by existing components. */
+    --brand-gradient: var(--grad-primary);
+    --grad-secondary: linear-gradient(135deg, #30245c 0%, #243b75 100%);
+    --grad-dark: linear-gradient(90deg, #15132d 0%, #30245c 55%, #8064a8 100%);
+    --grad-caption: linear-gradient(135deg, #30245c 0%, #8064a8 100%);
+    --hero-wash: var(--grad-hero-wash);
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+        font: inherit;
+    }
+
+    button {
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, h4 {
+        color: var(--heading);
+        letter-spacing: -0.02em;
+    }
+
+    h1, h2 {
+        font-weight: 800;
+        letter-spacing: -0.035em;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--violet);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        background: var(--lavender);
+        color: var(--heading);
+    }
+}
+
+@layer components {
+    /* Buttons are defined once in components/Button.jsx via shared utilities. */
+
+    /* ---------- Surfaces ---------- */
+    .card {
+        @apply border bg-white;
+        border-color: var(--border);
+        border-radius: var(--card-radius);
+        box-shadow: var(--card-shadow);
+        transition: box-shadow 200ms ease, transform 200ms ease;
+    }
+    .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--card-shadow-hover);
+    }
+    .app-shell {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--panel-radius);
+        box-shadow: var(--card-shadow);
+    }
+
+    /* ---------- Form controls ---------- */
+    .input {
+        @apply w-full border bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted;
+        border-color: var(--border);
+        border-radius: 10px;
+        color: var(--text);
+    }
+    .input:focus {
+        border-color: var(--violet-500);
+        box-shadow: 0 0 0 3px rgba(128, 100, 168, 0.22);
+    }
+    select.input {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B6889' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.85rem center;
+        padding-right: 2.25rem;
+    }
+    /* Native date/time inputs add 2px of intrinsic height on desktop, which
+       breaks row alignment with other .input controls and filter buttons. */
+    input.input[type="date"],
+    input.input[type="time"],
+    input.input[type="datetime-local"] {
+        height: 42px;
+    }
+    .pill-input {
+        height: 40px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface);
+        padding: 0 1rem;
+        font-size: 13px;
+        color: var(--text);
+    }
+    .pill-input:focus {
+        outline: none;
+        border-color: var(--violet-500);
+        box-shadow: 0 0 0 3px rgba(128, 100, 168, 0.22);
+    }
+    .label {
+        @apply mb-1.5 block text-[13px] font-semibold;
+        color: var(--text-2);
+    }
+
+    /* ---------- Badges / status ---------- */
+    .badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide;
+    }
+
+    /* ---------- Headings ---------- */
+    .section-title {
+        @apply text-2xl font-semibold sm:text-[2rem];
+        color: var(--heading);
+    }
+    .panel-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--heading);
+    }
+    .panel-subtitle {
+        font-size: 12px;
+        color: var(--muted);
+    }
+    .eyebrow {
+        @apply text-[10px] font-semibold uppercase tracking-[0.12em];
+        color: var(--indigo-600);
+    }
+
+    /* ---------- Table primitives ---------- */
+    .table-head {
+        @apply text-left text-[11px] font-semibold uppercase tracking-[0.1em];
+        color: var(--muted);
+        background: var(--lavender-100);
+    }
+    .table-row {
+        @apply text-[13px] transition-colors;
+        border-color: var(--border);
+    }
+    .table-row:hover,
+    tbody tr:hover {
+        background: var(--surface-alt);
+    }
+
+    .modal-card {
+        border-radius: 20px;
+        background: var(--surface);
+        box-shadow: 0 24px 70px rgba(21, 19, 45, 0.22);
+    }
+    .detail-section-title {
+        @apply text-[13px] font-bold uppercase tracking-wide;
+    }
+    .field-label {
+        @apply text-[10px] font-semibold uppercase tracking-[0.1em];
+        color: var(--muted);
+    }
+    .field-value {
+        @apply text-[15px] font-medium;
+        color: var(--text);
+    }
+}
+
+/* ------------------------------------------------------------
+   FIELD-LEVEL VALIDATION STATES
+   Unlayered so invalid states win over the shared .input rules.
+   ------------------------------------------------------------ */
+.form-field {
+    position: relative;
+}
+
+.input.input-invalid {
+    border: 1px solid var(--danger);
+    background-color: var(--white);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.input.input-invalid:focus {
+    border-width: 1.5px;
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    outline: none;
+}
+
+.role-card-grid.role-group-invalid {
+    border-radius: 18px;
+    outline: 1px solid rgba(220, 38, 38, 0.35);
+    outline-offset: 4px;
+    transition: outline-color 150ms ease;
+}
+
+.consent-row {
+    border-radius: 10px;
+}
+
+.checkbox-invalid:not(:checked) {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 1px var(--danger);
+}
+
+.form-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    border: 1px solid;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.form-banner-warning {
+    border-color: var(--warning);
+    background: var(--warning-soft);
+    color: var(--heading);
+}
+
+.form-banner-error {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+    color: var(--heading);
+}
+
+.form-field__hint-warning {
+    color: var(--royal);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* Auth-page text links: colour/opacity only, never underline. */
+.auth-link {
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 150ms ease, opacity 150ms ease;
+}
+
+.auth-link:hover,
+.auth-link:focus {
+    text-decoration: none;
+    color: var(--deep-blue);
+    opacity: 0.88;
+}
+
+.auth-link:focus-visible {
+    outline: 2px solid var(--violet);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.email-suggestion {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.password-checklist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+    margin-top: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.password-checklist li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 150ms ease;
+}
+
+.password-checklist li.is-met {
+    color: var(--success);
+}
+
+.password-checklist__marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+}
+
+.password-checklist li.is-met .password-checklist__marker {
+    border-color: var(--success);
+}
+
+/* Grid-row animation keeps the error text from jumping the layout. */
+.field-error-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 150ms ease, opacity 150ms ease;
+}
+
+.field-error-wrap.is-visible {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.field-error-wrap > .field-error {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin: 0;
+    margin-top: 6px;
+    padding-top: 0;
+    color: var(--danger);
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.field-error svg {
+    flex: 0 0 auto;
+    margin-top: 1px;
+}
+
+.field-error-wrap.is-visible .field-error {
+    animation: field-error-in 150ms ease-out;
+}
+
+@keyframes field-error-in {
+    from {
+        transform: translateY(-2px);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+/* ============================================================
+   GLOBAL REFINEMENTS (unlayered, so they win over utilities)
+   ============================================================ */
+/* Every dialog/drawer is portalled here, outside route clipping contexts.
+   `inset: 0` stretches to the full viewport; the dvh floor keeps it covering
+   the visible mobile viewport when browser toolbars expand/collapse, while
+   the vh line is the fallback for browsers without dynamic viewport units. */
+.app-overlay {
+    position: fixed;
+    inset: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    z-index: var(--z-overlay);
+    pointer-events: none;
+}
+
+/* Mobile navigation drawer: explicit dynamic viewport height with a safe
+   vh fallback so the panel always spans from top to bottom of the screen. */
+.mobile-drawer {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+}
+
+.app-overlay [data-overlay-content="true"] {
+    pointer-events: auto;
+}
+
+/* Dedicated click-away layer. `all: unset` prevents any shared button or
+   utility rule from turning the full-screen rectangle into a pill/oval. */
+.overlay-backdrop {
+    all: unset;
+    box-sizing: border-box;
+    animation: fade-in 180ms ease-out;
+
+    position: fixed;
+    inset: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: rgba(30, 22, 84, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: var(--z-overlay);
+    display: block;
+    cursor: default;
+}
+
+.card {
+    border-radius: var(--card-radius) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: var(--card-shadow) !important;
+}
+
+/* Role picker cards are radio controls, not pill buttons. The reset keeps
+   shared Button utilities (nowrap, inline-flex, pill radius, p-0) out. */
+.role-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+}
+
+.role-card {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.role-card:hover {
+    border-color: var(--steel-300);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.role-card[aria-checked="true"] {
+    border: 2px solid var(--violet-500);
+    background: var(--lavender-100);
+}
+
+.role-card:focus-visible {
+    outline: 2px solid var(--violet-500) !important;
+    outline-offset: 2px !important;
+}
+
+.role-card__icon {
+    width: 22px;
+    height: 22px;
+    flex: none;
+}
+
+.role-card__title,
+.role-card__description {
+    margin: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.role-card__title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+}
+
+.role-card__description {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+@media (max-width: 639px) {
+    .role-card-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.badge {
+    border-radius: 999px !important;
+}
+/* Status badges are text-first, not loud blocks. */
+.badge.ring-1 {
+    box-shadow: none !important;
+}
+
+/* Chart card legend */
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    padding-top: 12px;
+}
+.chart-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+}
+.chart-legend-swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex: none;
+}
+.chart-legend-label {
+    line-height: 1.2;
+}
+.chart-legend-value {
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* Shared dashboard chart grid: one column on mobile, two on desktop, and the
+   last card spans the full row when the card count is odd. */
+.chart-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+}
+@media (min-width: 1024px) {
+    .chart-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .chart-grid > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Thin scrollbars */
+.thin-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+    background: var(--steel-300);
+    border-radius: 9999px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Activity list */
+.activity-item + .activity-item {
+    border-top: 1px solid var(--border);
+}
+
+/* Date chip */
+.date-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--lavender);
+    color: var(--royal);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Sidebar section heading */
+.nav-heading {
+    margin-top: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--violet);
+}
+.nav-heading:first-child {
+    margin-top: 0;
+}
+
+/* Sidebar nav link refinement */
+.side-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 14px;
+    color: var(--text-2);
+    transition: background 160ms ease, color 160ms ease;
+}
+.side-link:hover {
+    background: var(--surface-alt);
+    color: var(--heading);
+}
+.side-link.active {
+    background: var(--lavender);
+    color: var(--royal);
+    font-weight: 700;
+}
+.side-link.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 9999px;
+    background: var(--grad-primary);
+}
+
+/* ============================================================
+   LANDING-PAGE PRIMITIVES
+   ============================================================ */
+/* Frosted white cards used over the light hero photo. */
+.glass-card {
+    background-color: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+/* Gradient text: dark-on-light and light-on-dark variants. */
+.text-gradient,
+.gradient-text {
+    background: var(--grad-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.gradient-text-light {
+    background: var(--grad-text-light);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Small pill label with a pink sparkle, used above section headings. */
+.section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 9999px;
+    background: var(--lavender);
+    padding: 6px 13px;
+    color: var(--royal);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Organic photo crop with a thin violet ring. The right edge stays flush. */
+.hero-photo-blob {
+    border-radius: 48% 0 0 48% / 55% 0 0 55%;
+    display: block;
+    image-rendering: auto;
+}
+.hero-photo-ring {
+    position: absolute;
+    inset: -12px 0 -12px -12px;
+    border: 1px solid rgba(128, 100, 168, 0.45);
+    border-right: 0;
+    border-radius: 48% 0 0 48% / 55% 0 0 55%;
+    pointer-events: none;
+}
+.hero-image-tint {
+    background: linear-gradient(120deg, rgba(48, 36, 92, 0.26), rgba(128, 100, 168, 0.12));
+}
+@media (max-width: 1023px) {
+    .hero-photo-blob {
+        border-radius: 32px;
+    }
+    .hero-photo-ring {
+        display: none;
+    }
+}
+.hero-wave {
+    display: block;
+    width: 100%;
+    height: 72px;
+}
+
+/* Optional venue photo decoration, faded into the page. */
+.venue-image {
+    -webkit-mask-image: linear-gradient(to top, #000 10%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 10%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+}
+
+/* Floating hero cards and tiny four-point sparkles. */
+.float-card {
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: var(--card-shadow);
+}
+@keyframes float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+.float-animation {
+    animation: float 4s ease-in-out infinite;
+}
+.sparkle {
+    filter: drop-shadow(0 2px 6px rgba(217, 70, 166, 0.25));
+}
+
+/* Gradient-outlined secondary button. */
+.btn-gradient-outline {
+    border: 1.5px solid transparent !important;
+    background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        var(--grad-primary) border-box !important;
+    color: var(--royal);
+}
+.btn-gradient-outline:hover {
+    background:
+        linear-gradient(var(--lavender), var(--lavender)) padding-box,
+        var(--grad-primary) border-box !important;
+}
+
+/* Thin connector behind numbered "How it works" steps. */
+.step-line {
+    position: absolute;
+    left: 22px;
+    top: 44px;
+    bottom: -8px;
+    width: 1px;
+    background: var(--border);
+}
+
+.testimonial-card {
+    position: relative;
+}
+.testimonial-card::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    width: 20px;
+    height: 20px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    transform: rotate(45deg);
+}
+.testimonial-card[data-tail="left"]::after {
+    left: 36px;
+}
+.testimonial-card[data-tail="right"]::after {
+    right: 36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
